@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>網站管理後台</title>
+    <style>
+        body { font-family: sans-serif; padding: 40px; background: #f4f4f4; }
+        .admin-container { max-width: 900px; margin: 0 auto; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
+        h1 { margin: 0; }
+        .section { margin-bottom: 40px; border: 1px solid #eee; padding: 20px; border-radius: 4px; }
+        .section h2 { margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        label { display: block; margin-top: 15px; font-weight: bold; }
+        input, textarea { width: 100%; padding: 10px; margin-top: 5px; box-sizing: border-box; border: 1px solid #ccc; }
+        button { background: #000; color: #fff; padding: 10px 20px; border: none; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+        button:hover { background: #333; }
+        button.delete { background: #dc3545; padding: 5px 10px; }
+        button.delete:hover { background: #c82333; }
+        button.edit { background: #007bff; padding: 5px 10px; }
+        button.edit:hover { background: #0069d9; }
+        button.save { background: #28a745; width: 100%; font-size: 1.2rem; margin-top: 40px; }
+        button.save:hover { background: #218838; }
+        button.logout { background: #6c757d; }
+        .item-list div { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; padding: 5px; background: #fafafa; }
+        .preview-img { max-width: 200px; display: block; margin-top: 10px; border: 1px solid #ccc; background: #eee; }
+        .flex-row { display: flex; gap: 10px; align-items: center; }
+        .flex-row input { flex: 1; }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="header-row">
+            <h1>後台管理系統</h1>
+            <button class="logout" onclick="logout()">登出</button>
+        </div>
+        
+        <!-- 基本資訊與首頁設定 -->
+        <div class="section">
+            <h2>網站與首頁設定</h2>
+            <label>網站標題 (Logo 文字)</label>
+            <input type="text" id="siteTitle" autocomplete="off">
+            
+            <label>首頁背景大圖</label>
+            <div class="flex-row">
+                <input type="file" id="homeHeroInput">
+                <button onclick="uploadImage('homeHeroInput', 'homeHeroUrl', 'homeHeroPreview')">上傳圖片</button>
+            </div>
+            <img id="homeHeroPreview" class="preview-img" src="" alt="首頁大圖預覽">
+            <input type="hidden" id="homeHeroUrl">
+
+            <label>首頁大標題</label>
+            <input type="text" id="homeHeroTitle" autocomplete="off">
+            <label>首頁副標題</label>
+            <input type="text" id="homeHeroSubtitle" autocomplete="off">
+        </div>
+
+        <!-- 藝術家資訊 -->
+        <div class="section">
+            <h2>藝術家個人資訊</h2>
+            <label>姓名</label>
+            <input type="text" id="artistName" autocomplete="off">
+            
+            <label>藝術家照片</label>
+            <div class="flex-row">
+                <input type="file" id="artistPhotoInput">
+                <button onclick="uploadImage('artistPhotoInput', 'artistPhotoUrl', 'artistPhotoPreview')">上傳圖片</button>
+            </div>
+            <img id="artistPhotoPreview" class="preview-img" src="" alt="藝術家照片預覽">
+            <input type="hidden" id="artistPhotoUrl">
+
+            <label>簡介 (支援 HTML)</label>
+            <textarea id="artistIntro" rows="5"></textarea>
+        </div>
+
+        <!-- 聯絡資訊 -->
+        <div class="section">
+            <h2>聯絡資訊</h2>
+            <label>Email</label>
+            <input type="email" id="contactEmail" autocomplete="off">
+            <label>地址 / 所在地</label>
+            <input type="text" id="contactAddress" autocomplete="off">
+        </div>
+
+        <!-- 作品管理 -->
+        <div class="section">
+            <h2>作品管理</h2>
+            <div id="artworkList" class="item-list"></div>
+            <hr>
+            <h3 id="artwork-form-title">新增作品</h3>
+            <input type="hidden" id="editArtworkId">
+            <label>作品圖片 (新增時必填，編輯時若不選則保留原圖)</label>
+            <input type="file" id="artImage">
+            <label>標題</label>
+            <input type="text" id="artTitle" autocomplete="off">
+            <label>年份</label>
+            <input type="text" id="artYear" autocomplete="off">
+            <label>詳細說明</label>
+            <textarea id="artDescription" rows="5"></textarea>
+            <button id="artSubmitBtn" onclick="addArtwork()">新增並上傳</button>
+            <button id="artCancelBtn" style="display:none; background:#6c757d;" onclick="cancelEdit()">取消編輯</button>
+        </div>
+
+        <!-- 展覽管理 -->
+        <div class="section">
+            <h2>展覽管理</h2>
+            <div id="exhibitionList" class="item-list"></div>
+            <hr>
+            <h3>新增展覽</h3>
+            <label>年份</label>
+            <input type="text" id="exYear" placeholder="例如: 2026" autocomplete="off">
+            <label>標題</label>
+            <input type="text" id="exTitle" placeholder="展覽名稱或詳情" autocomplete="off">
+            <button onclick="addExhibition()">新增展覽</button>
+        </div>
+
+        <button class="save" onclick="saveAll()">儲存並發佈到網站</button>
+    </div>
+
+    <script>
+        let fullData = {};
+
+        async function loadAdminData() {
+            try {
+                const res = await fetch('/api/data');
+                fullData = await res.json();
+
+                // 填入基本資訊
+                document.getElementById('siteTitle').value = fullData.siteTitle || '';
+                document.getElementById('homeHeroTitle').value = fullData.homeHeroTitle || '';
+                document.getElementById('homeHeroSubtitle').value = fullData.homeHeroSubtitle || '';
+                
+                // 首頁大圖
+                const heroUrl = fullData.homeHeroImage || '';
+                document.getElementById('homeHeroUrl').value = heroUrl;
+                document.getElementById('homeHeroPreview').src = heroUrl;
+
+                // 藝術家資訊 (防禦性檢查)
+                if (!fullData.artist) fullData.artist = {};
+                document.getElementById('artistName').value = fullData.artist.name || '';
+                document.getElementById('artistIntro').value = fullData.artist.intro || '';
+                const artistPhotoUrl = fullData.artist.photo || '';
+                document.getElementById('artistPhotoUrl').value = artistPhotoUrl;
+                document.getElementById('artistPhotoPreview').src = artistPhotoUrl;
+
+                // 聯絡資訊 (防禦性檢查)
+                if (!fullData.contact) fullData.contact = {};
+                document.getElementById('contactEmail').value = fullData.contact.email || '';
+                document.getElementById('contactAddress').value = fullData.contact.address || '';
+
+                renderArtworks();
+                renderExhibitions();
+            } catch (e) {
+                console.error("載入失敗", e);
+                alert("無法載入資料，請重新登入。");
+            }
+        }
+
+        async function uploadImage(inputId, hiddenId, previewId) {
+            const fileInput = document.getElementById(inputId);
+            const file = fileInput.files[0];
+            if(!file) return alert("請選擇圖片");
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            try {
+                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                const result = await res.json();
+
+                if(result.success) {
+                    document.getElementById(hiddenId).value = result.url;
+                    document.getElementById(previewId).src = result.url;
+                    alert("圖片上傳成功！按下方儲存按鈕後正式生效。");
+                } else {
+                    alert("上傳失敗：" + (result.message || '未知錯誤'));
+                }
+            } catch (e) {
+                alert("上傳出錯");
+            }
+        }
+
+        function renderArtworks() {
+            const list = document.getElementById('artworkList');
+            list.innerHTML = '';
+            if(!fullData.artworks) fullData.artworks = [];
+            fullData.artworks.forEach((art, index) => {
+                list.innerHTML += `<div>
+                    <img src="${art.image}" width="50" height="50" style="object-fit: cover;"> 
+                    <span style="flex:1;">${art.title} (${art.year})</span>
+                    <button class="edit" onclick="editArtwork(${index})">編輯</button>
+                    <button class="delete" onclick="removeItem('artworks', ${index})">刪除</button>
+                </div>`;
+            });
+        }
+
+        function editArtwork(index) {
+            const art = fullData.artworks[index];
+            document.getElementById('artwork-form-title').innerText = '編輯作品';
+            document.getElementById('editArtworkId').value = index;
+            document.getElementById('artTitle').value = art.title;
+            document.getElementById('artYear').value = art.year;
+            document.getElementById('artDescription').value = art.description || '';
+            document.getElementById('artSubmitBtn').innerText = '確認修改';
+            document.getElementById('artCancelBtn').style.display = 'inline-block';
+            
+            // 捲動到編輯區域
+            document.getElementById('artwork-form-title').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function cancelEdit() {
+            document.getElementById('artwork-form-title').innerText = '新增作品';
+            document.getElementById('editArtworkId').value = '';
+            document.getElementById('artTitle').value = '';
+            document.getElementById('artYear').value = '';
+            document.getElementById('artDescription').value = '';
+            document.getElementById('artSubmitBtn').innerText = '新增並上傳';
+            document.getElementById('artCancelBtn').style.display = 'none';
+            document.getElementById('artImage').value = '';
+        }
+
+        async function addArtwork() {
+            const editIndex = document.getElementById('editArtworkId').value;
+            const fileInput = document.getElementById('artImage');
+            const file = fileInput.files[0];
+            const title = document.getElementById('artTitle').value;
+            const year = document.getElementById('artYear').value;
+            const description = document.getElementById('artDescription').value;
+
+            if(!title) return alert("請填寫標題");
+
+            let imageUrl = '';
+            
+            // 如果是編輯模式且沒選新圖，保留原圖
+            if (editIndex !== '' && !file) {
+                imageUrl = fullData.artworks[editIndex].image;
+            } else {
+                if(!file) return alert("請選擇作品圖片");
+                const formData = new FormData();
+                formData.append('image', file);
+                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                const result = await res.json();
+                if(result.success) {
+                    imageUrl = result.url;
+                } else {
+                    return alert("上傳失敗：" + result.message);
+                }
+            }
+
+            if (editIndex !== '') {
+                // 更新模式
+                fullData.artworks[editIndex].title = title;
+                fullData.artworks[editIndex].year = year;
+                fullData.artworks[editIndex].image = imageUrl;
+                fullData.artworks[editIndex].description = description;
+                alert("已更新作品資訊，請記得按最下方的「儲存」按鈕發佈。");
+            } else {
+                // 新增模式
+                const id = Date.now();
+                fullData.artworks.push({ id, title, year, image: imageUrl, description });
+            }
+
+            cancelEdit();
+            renderArtworks();
+        }
+
+        function renderExhibitions() {
+            const list = document.getElementById('exhibitionList');
+            list.innerHTML = '';
+            if(!fullData.exhibitions) fullData.exhibitions = [];
+            fullData.exhibitions.forEach((ex, index) => {
+                list.innerHTML += `<div>
+                    <span style="flex:1;"><b>${ex.year}</b>: ${ex.title}</span>
+                    <button class="delete" onclick="removeItem('exhibitions', ${index})">刪除</button>
+                </div>`;
+            });
+        }
+
+        function addExhibition() {
+            const year = document.getElementById('exYear').value;
+            const title = document.getElementById('exTitle').value;
+            if(!year || !title) return alert("請填寫年份與標題");
+            fullData.exhibitions.push({ year, title });
+            document.getElementById('exYear').value = '';
+            document.getElementById('exTitle').value = '';
+            renderExhibitions();
+        }
+
+        function removeItem(type, index) {
+            if(confirm("確定要刪除此項目嗎？")) {
+                fullData[type].splice(index, 1);
+                if(type === 'artworks') renderArtworks();
+                else renderExhibitions();
+            }
+        }
+
+        async function saveAll() {
+            // 更新 fullData 物件中的基本欄位
+            fullData.siteTitle = document.getElementById('siteTitle').value;
+            fullData.homeHeroImage = document.getElementById('homeHeroUrl').value;
+            fullData.homeHeroTitle = document.getElementById('homeHeroTitle').value;
+            fullData.homeHeroSubtitle = document.getElementById('homeHeroSubtitle').value;
+            
+            fullData.artist.name = document.getElementById('artistName').value;
+            fullData.artist.intro = document.getElementById('artistIntro').value;
+            fullData.artist.photo = document.getElementById('artistPhotoUrl').value;
+
+            fullData.contact.email = document.getElementById('contactEmail').value;
+            fullData.contact.address = document.getElementById('contactAddress').value;
+
+            const res = await fetch('/api/update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(fullData)
+            });
+            const result = await res.json();
+            if(result.success) {
+                alert("儲存成功！所有變更已發佈。");
+                window.location.href = 'index.html';
+            } else {
+                alert("儲存失敗: " + (result.message || ''));
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST' });
+            window.location.href = 'index.html';
+        }
+
+        loadAdminData();
+    </script>
+</body>
+</html>

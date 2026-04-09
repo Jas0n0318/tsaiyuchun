@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artwork Detail | 作品詳情</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <div class="logo">
+                <a href="/#home" id="site-title">ARTIST NAME</a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/#home">HOME</a></li>
+                <li><a href="/#artist">ARTIST</a></li>
+                <li><a href="/#artwork">ARTWORK</a></li>
+                <li><a href="/#exhibition">EXHIBITION</a></li>
+                <li><a href="/#contact">CONTACT</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container detail-container">
+        <a href="/#artwork" class="back-link">← BACK TO PORTFOLIO</a>
+        
+        <div id="detail-content-area">
+            <!-- 動態插入內容 -->
+            <p>Loading artwork details...</p>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <p>&copy; 2026 <span id="footer-name">Artist Name</span>. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        async function loadDetail() {
+            // 從 URL 取得 ID
+            const urlParams = new URLSearchParams(window.location.search);
+            const artworkId = urlParams.get('id');
+
+            if (!artworkId) {
+                window.location.href = '/';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/data');
+                const data = await res.json();
+                
+                // 設定標題與 Footer
+                document.getElementById('site-title').innerText = data.siteTitle;
+                document.getElementById('footer-name').innerText = data.artist.name;
+
+                // 尋找對應作品 (注意 ID 可能是數字或字串，這裡用 ==)
+                const artwork = data.artworks.find(art => art.id == artworkId);
+
+                if (!artwork) {
+                    document.getElementById('detail-content-area').innerHTML = "<h2>找不到該作品</h2><p>請回首頁重新選擇。</p>";
+                    return;
+                }
+
+                // 渲染頁面
+                document.title = `${artwork.title} | ${data.siteTitle}`;
+                document.getElementById('detail-content-area').innerHTML = `
+                    <div class="detail-grid">
+                        <div class="detail-image">
+                            <img src="${artwork.image}" alt="${artwork.title}">
+                        </div>
+                        <div class="detail-content">
+                            <h1>${artwork.title}</h1>
+                            <span class="year">${artwork.year}</span>
+                            <div class="description">
+                                ${artwork.description || "暫無說明。"}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+            } catch (error) {
+                console.error('無法載入詳情:', error);
+                document.getElementById('detail-content-area').innerHTML = "<p>系統錯誤，請稍後再試。</p>";
+            }
+        }
+
+        window.onload = loadDetail;
+    </script>
+</body>
+</html>

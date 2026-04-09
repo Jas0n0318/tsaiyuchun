@@ -1,0 +1,52 @@
+{
+  "siteTitle": "ARTIST NAME",
+  "homeHeroImage": "https://images.unsplash.com/photo-1490750967868-88aa4486c946?q=80&w=2000",
+  "homeHeroTitle": "DREAM ISLANDS",
+  "homeHeroSubtitle": "探索空間與夢境的藝術之旅",
+  "artist": {
+    "name": "咖咖",
+    "intro": "這裡是您的簡介。您之後可以在後台修改此內容。",
+    "photo": "/uploads/1775718831052.JPG"
+  },
+  "artworks": [
+    {
+      "id": 1,
+      "title": "範例作品",
+      "year": "2026",
+      "image": "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5",
+      "description": ""
+    },
+    {
+      "id": 1775718604303,
+      "title": "墾丁",
+      "year": "2023",
+      "image": "/uploads/1775718604303.jpg",
+      "description": ""
+    },
+    {
+      "id": 1775718710983,
+      "title": "Pac-Man",
+      "year": "2025",
+      "image": "/uploads/1775718710983.png",
+      "description": "恐怖遊戲的角色之一，透過blender建模並匯入至Unity中。"
+    },
+    {
+      "id": 1775718773974,
+      "title": "blender建模",
+      "year": "2025",
+      "image": "/uploads/1775718773974.png",
+      "description": ""
+    }
+  ],
+  "exhibitions": [
+    {
+      "id": 1,
+      "year": "2026",
+      "title": "即將到來的個人展覽"
+    }
+  ],
+  "contact": {
+    "email": "tsaiyuchun0924@gmail.com",
+    "address": "工作室地址"
+  }
+}

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artist Portfolio | 個人藝術作品集</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <div class="logo">
+                <a href="#home" id="site-title">ARTIST NAME</a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">HOME</a></li>
+                <li><a href="#artist">ARTIST</a></li>
+                <li><a href="#artwork">ARTWORK</a></li>
+                <li><a href="#exhibition">EXHIBITION</a></li>
+                <li><a href="#contact">CONTACT</a></li>
+            </ul>
+            <div class="burger">
+                <div class="line1"></div>
+                <div class="line2"></div>
+                <div class="line3"></div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Home Section -->
+        <section id="home" class="page active">
+            <div class="hero">
+                <div class="hero-content">
+                    <h1 id="home-hero-title">LOADING...</h1>
+                    <p id="home-hero-subtitle">Loading...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Artist Section -->
+        <section id="artist" class="page container">
+            <div class="section-content">
+                <div class="artist-grid">
+                    <div class="artist-photo" id="artist-photo-container">
+                        <!-- 動態插入圖片 -->
+                    </div>
+                    <div class="artist-info">
+                        <h2 id="artist-name">Artist Name</h2>
+                        <div id="artist-intro" class="rich-text">
+                            <!-- 動態插入簡介 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Artwork Section -->
+        <section id="artwork" class="page container">
+            <h2 class="section-title">ARTWORKS</h2>
+            <div class="artwork-grid" id="artwork-container">
+                <!-- 動態插入作品 -->
+            </div>
+        </section>
+
+        <!-- Exhibition Section -->
+        <section id="exhibition" class="page container">
+            <h2 class="section-title">EXHIBITIONS</h2>
+            <div id="exhibition-container" class="exhibition-list">
+                <!-- 動態插入展覽紀錄 -->
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="page container">
+            <h2 class="section-title">CONTACT</h2>
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <p>Email: <span id="contact-email">loading...</span></p>
+                    <p>Address: <span id="contact-address">loading...</span></p>
+                </div>
+                <form class="contact-form">
+                    <input type="text" id="contact-name" name="name" placeholder="Name" autocomplete="name" required>
+                    <input type="email" id="contact-email-input" name="email" placeholder="Email" autocomplete="email" required>
+                    <textarea id="contact-message" name="message" placeholder="Message" rows="5" autocomplete="off" required></textarea>
+                    <button type="submit">SEND MESSAGE</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <p>&copy; 2026 <span id="footer-name">Artist Name</span>. All Rights Reserved.</p>
+            <!-- 隱藏後台按鈕：右下角的一個透明小點 -->
+            <div id="admin-trigger" title="Admin Access"></div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
